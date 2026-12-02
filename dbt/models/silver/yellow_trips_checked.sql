@@ -23,6 +23,26 @@ with_speed as (
         end as speed_mph
     from metrics
 
+),
+
+with_flags as (
+
+    select
+        *,
+        date_trunc('month', pickup_at)::date != source_month
+            as flag_month_mismatch,
+        speed_mph > 60 and speed_mph <= 100
+            as flag_speed_high,
+        (trip_distance = 0 and pickup_location_id != dropoff_location_id)
+            or duration_seconds = 0
+            as flag_zero_trip,
+        (total_amount < 0 and coalesce(payment_type, -1) not in (3, 4))
+            or (fare_amount < 0 and total_amount >= 0)
+            as flag_negative_amount,
+        total_amount = 0 and coalesce(payment_type, -1) not in (3, 4)
+            as flag_zero_total
+    from with_speed
+
 )
 
 select
@@ -36,4 +56,4 @@ select
         when speed_mph > 100
             then 'R4_vitesse_impossible'
     end as reject_reason
-from with_speed
+from with_flags

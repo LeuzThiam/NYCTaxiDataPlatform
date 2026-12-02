@@ -22,3 +22,4 @@ sur un signalement. On rejette seulement ce qui est impossible.
 - Seuils de vitesse fondés sur la distribution de janvier 2024, à revalider
   avec février et mars.
 - 2 064 lignes avec fare_amount < 0 et total_amount >= 0 non analysées.
+- Sur janvier à mars, les tarifs négatifs avec total positif (21 011 lignes) concernent presque exclusivement le type de paiement 0 (Flex Fare). Ils sont signalés, non rejetés.
