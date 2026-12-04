@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: taxi_zones
+    description: "Référentiel des zones de taxi, avec valeurs inconnues rendues explicites."
+    columns:
+      - name: location_id
+        description: "Identifiant de la zone."
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_yellow_trips
+    description: "Courses de taxi standardisées : noms, types et mois source. Aucune ligne filtrée."
+    columns:
+      - name: source_month
+        description: "Premier jour du mois, déduit du nom du fichier source."
+        tests:
+          - not_null
+
+  - name: yellow_trips_checked
+    description: "Courses avec durée, vitesse, drapeaux de qualité et motif de rejet éventuel."
+    columns:
+      - name: reject_reason
+        description: "Motif de rejet, vide si la ligne est valide."
+        tests:
+           - accepted_values:
+              arguments:
+                values: ['R1_annee_hors_plage', 'R3_duree_invalide', 'R4_vitesse_impossible']
+
+  - name: yellow_trips
+    description: "Courses acceptées, avec ou sans drapeaux."
+    columns:
+      - name: pickup_at
+        tests:
+          - not_null
+
+  - name: yellow_trips_rejects
+    description: "Courses rejetées, conservées avec leur motif."
+    columns:
+      - name: reject_reason
+        tests:
+          - not_null
