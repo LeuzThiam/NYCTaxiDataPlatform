@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: dim_zone
+    description: "Dimension des zones de taxi de New York."
+    columns:
+      - name: zone_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_date
+    description: "Dimension calendrier, du 2023-01-01 au 2024-12-31."
+    columns:
+      - name: date_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_heure
+    description: "Dimension des 24 heures de la journée, avec leur période."
+    columns:
+      - name: hour_id
+        tests:
+          - not_null
+          - unique
+
+  - name: fct_trips
+    description: "Une ligne par course acceptée, rattachée au départ (date, heure, zone)."
+    columns:
+      - name: trip_id
+        tests:
+          - not_null
+          - unique
+      - name: pickup_date_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: pickup_hour_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_heure')
+                field: hour_id
+      - name: pickup_zone_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
+      - name: dropoff_zone_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_zone')
+                field: zone_id
